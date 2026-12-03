@@ -1,0 +1,12 @@
+[ 2026.11.15 12:00:01 ] Guido Heinzen > Channel MOTD updated
+[ 2026.11.15 12:00:15 ] BoosterAlt > Fitting links for fleet:
+Armor Energizing Charge
+Armor Reinforcement Charge
+Rapid Repair Charge
+Active Shielding Charge
+Shield Extension Charge
+Mindlink
+[ 2026.11.15 12:01:02 ] SecondBooster > also bringing:
+Armor Energizing Charge
+Sensor Optimization Charge
+Evasive Maneuvers Charge

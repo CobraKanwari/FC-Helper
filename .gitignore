@@ -1,0 +1,33 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+*.lnk
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+secrets.json
+
+# Generated / machine-local launcher runtime (rebuild locally via scripts/)
+tools/runtime/*.exe
+tools/runtime/*.dll
+tools/runtime/python_home.txt
+!tools/runtime/bootstrap.pyw
+tools/rcedit-x64.exe
+tools/SetShellProps.exe
+
+# PyInstaller local output (CI builds in its own job)
+KanwariFCHelper.spec.bak
+
+# Ignore stray PNGs except packaged assets
+*.png
+!assets/
+!assets/**
+!src/kanwari_fc_helper/resources/
+!src/kanwari_fc_helper/resources/**

@@ -1,0 +1,92 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Match tag to version.py
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}" -replace '^v',''
+          $line = Select-String -Path "src/kanwari_fc_helper/version.py" -Pattern 'VERSION = "([^"]+)"'
+          $ver = $line.Matches.Groups[1].Value
+          if ($tag -ne $ver) {
+            throw "Git tag v$tag does not match VERSION $ver in version.py"
+          }
+          "Building version $ver"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+          pip install pyinstaller
+
+      - name: Security scan
+        run: python scripts/security_scan_before_upload.py
+
+      - name: Tests
+        env:
+          PYTHONPATH: src
+        run: pytest -q -m "not integration"
+
+      - name: Sync pyproject version
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}" -replace '^v',''
+          (Get-Content pyproject.toml -Raw) -replace '(?m)^version = ".*"$', "version = `"$tag`"" | Set-Content pyproject.toml -NoNewline
+
+      - name: Build portable EXE (PyInstaller)
+        shell: pwsh
+        run: |
+          $ver = "${{ github.ref_name }}" -replace '^v',''
+          pyinstaller --noconfirm --clean --windowed --name KanwariFCHelper `
+            --paths src `
+            --collect-submodules kanwari_fc_helper `
+            --add-data "src/kanwari_fc_helper/resources;kanwari_fc_helper/resources" `
+            -m kanwari_fc_helper
+          if (-not (Test-Path "dist/KanwariFCHelper/KanwariFCHelper.exe")) {
+            throw "Expected dist/KanwariFCHelper/KanwariFCHelper.exe"
+          }
+          Compress-Archive -Path "dist/KanwariFCHelper" -DestinationPath "KanwariFCHelper-v$ver-win64.zip" -Force
+
+      - name: Verify EXE file version resource (optional)
+        shell: pwsh
+        run: |
+          $exe = "dist/KanwariFCHelper/KanwariFCHelper.exe"
+          if (-not (Test-Path $exe)) { throw "Missing $exe" }
+          Get-Item $exe | Select-Object Name, Length, LastWriteTime
+
+      - name: Resolve release notes
+        id: relnotes
+        shell: pwsh
+        run: |
+          $ver = "${{ github.ref_name }}" -replace '^v',''
+          $path = "docs/releases/$ver.md"
+          if (-not (Test-Path $path)) { throw "Missing release notes: $path" }
+          "notes_path=$path" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Kanwari FC Helper ${{ github.ref_name }}
+          body_path: ${{ steps.relnotes.outputs.notes_path }}
+          fail_on_unmatched_files: true
+          files: |
+            KanwariFCHelper-v*-win64.zip

@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kanwari-fc-helper"
+version = "1.0.0.4"
+description = "Kanwari FC Helper — scan chat logs for command-burst boost coverage"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Guido Heinzen" }]
+dependencies = []
+
+[project.scripts]
+kanwari-fc-helper = "kanwari_fc_helper.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+kanwari_fc_helper = ["resources/*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+markers = [
+    "integration: optional live ESI / network tests (skip when offline)",
+]

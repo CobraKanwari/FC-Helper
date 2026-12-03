@@ -1,0 +1,4 @@
+Install options:
+
+1. GitHub Release — download KanwariFCHelper-vX.X.X.X-win64.zip, unzip, run KanwariFCHelper.exe (no Python).
+2. Developer tree — clone the repo to any folder; run Start.bat or `py -3 -m kanwari_fc_helper` with PYTHONPATH=src.
