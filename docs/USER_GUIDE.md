@@ -40,6 +40,10 @@ Kanwari FC Helper is a Windows desktop tool for EVE Online fleet commanders. It 
 
 Clone the repo, install Python 3.10+, run `run_tests.bat` or `pytest`. See [RELEASE.md](../RELEASE.md) for versioning and publishing.
 
+### Contact / feedback
+
+Questions or improvement ideas: Discord **`cobrakanwari.aac.`**
+
 ---
 
 ## Deutsch

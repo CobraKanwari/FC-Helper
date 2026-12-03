@@ -36,6 +36,10 @@ py -3 -m kanwari_fc_helper
 
 Versioning, security scan, and release steps: [RELEASE.md](RELEASE.md).
 
+### Contact / feedback
+
+Questions or improvement ideas: Discord **`cobrakanwari.aac.`**
+
 ---
 
 ## Deutsch
@@ -60,3 +64,7 @@ Funktionen und FC-Ablauf: [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
 ### Für Entwickler
 
 Siehe englischen Abschnitt oben bzw. [RELEASE.md](RELEASE.md).
+
+### Kontakt / Feedback
+
+Fragen oder Verbesserungsvorschläge: Discord **`cobrakanwari.aac.`**
