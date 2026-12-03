@@ -83,3 +83,6 @@ Kanwari FC Helper ist ein Windows-Programm für EVE-Online-FCs. Es liest nur **l
 ### Entwickler
 
 Repo klonen, Python 3.10+, `run_tests.bat` oder `pytest`. Versionierung und Releases: [RELEASE.md](../RELEASE.md).
+### Kontakt / Feedback
+
+Fragen oder Verbesserungsvorschläge: Discord **`cobrakanwari.aac.`**
