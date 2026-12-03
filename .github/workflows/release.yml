@@ -57,13 +57,14 @@ jobs:
           $ver = "${{ github.ref_name }}" -replace '^v',''
           pyinstaller --noconfirm --clean --windowed --name KanwariFCHelper `
             --paths src `
+            --icon "src/kanwari_fc_helper/resources/app_icon.ico" `
             --collect-submodules kanwari_fc_helper `
             --add-data "src/kanwari_fc_helper/resources;kanwari_fc_helper/resources" `
-            -m kanwari_fc_helper
+            "src/kanwari_fc_helper/__main__.py"
           if (-not (Test-Path "dist/KanwariFCHelper/KanwariFCHelper.exe")) {
             throw "Expected dist/KanwariFCHelper/KanwariFCHelper.exe"
           }
-          Compress-Archive -Path "dist/KanwariFCHelper" -DestinationPath "KanwariFCHelper-v$ver-win64.zip" -Force
+          Compress-Archive -Path "dist/KanwariFCHelper\*" -DestinationPath "KanwariFCHelper-v$ver-win64.zip" -Force
 
       - name: Verify EXE file version resource (optional)
         shell: pwsh

@@ -1,80 +1,72 @@
-# Release workflow — Kanwari FC Helper
+# Release process / Release-Prozess
 
-Documentation is bilingual where it matters: each release has **English and German** sections in `docs/releases/<version>.md`.
-
-## Version format
-
-Four digits: `A.B.C.D` (each part 0–9).
-
-- Bump the **last** digit by 1 for each release.
-- When a digit would become 10, set it to **0** and add 1 to the previous digit (e.g. `1.0.0.9` → `1.0.1.0`).
-
-Update **both**:
-
-- `src/kanwari_fc_helper/version.py` → `VERSION`
-- `pyproject.toml` → `version`
-
-Helper (optional):
-
-```bat
-py -3 -c "from kanwari_fc_helper.version import VERSION, bump_version; print(bump_version(VERSION))"
-```
-
-Run from project root with `PYTHONPATH=src`.
-
-## Before every push or release
-
-```bat
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\pre_push_verify.ps1
-```
-
-This runs:
-
-1. `python scripts/security_scan_before_upload.py` — **fails** on tokens, private keys, `.env`, forbidden local paths.
-2. `pytest -q -m "not integration"` — unit tests.
-
-Do **not** push if the security scan fails.
-
-## Preparing a new release
-
-1. Implement changes and bump `VERSION` / `pyproject.toml`.
-2. Create notes:  
-   `py -3 scripts/prepare_release_notes.py 1.0.0.5 --previous 1.0.0.4`  
-   Fill in **English** and **Deutsch** sections.
-3. Run `scripts\pre_push_verify.ps1`.
-4. Commit and push `main`.
-5. Tag (must match `VERSION`):
-
-   ```bat
-   git tag v1.0.0.4
-   git push origin main
-   git push origin v1.0.0.4
-   ```
-
-6. GitHub Actions workflow **Release** builds `KanwariFCHelper.exe` with PyInstaller, zips `KanwariFCHelper-v<version>-win64.zip`, and attaches it to the GitHub Release. Release body = `docs/releases/<version>.md`.
-
-## What must never be committed
-
-- API tokens, passwords, private keys, `.env` with secrets
-- `tools/runtime/*.exe`, `*.dll`, `python_home.txt`
-- Machine-specific credentials or personal log dumps with real account data
-
-## GitHub repo setup (maintainer)
-
-```bat
-gh auth login
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\pre_push_verify.ps1
-git push -u origin main
-git push origin v1.0.0.4
-```
-
-If the repo is private, only collaborators see source; Releases are still downloadable for those with access.
+Owner account: **CobraKanwari** (not AAC / code.gnf.lt).
 
 ---
 
-## Versionierung (Kurz, Deutsch)
+## English
 
-- Vierstellig `A.B.C.D`, letzte Ziffer +1, Übertrag bei 9.
-- Vor jedem Push: `scripts\pre_push_verify.ps1` (Sicherheit + Tests).
-- Release-Notizen in `docs/releases/<version>.md` **EN + DE**.
-- Tag `v<version>` pushen → GitHub baut die EXE automatisch.
+### Version scheme (`A.B.C.D`)
+
+- Start: `1.0.0.4`
+- Each release: increment the **last** digit by 1
+- When a digit is **9**: set that digit to **1** and increment the digit to its left  
+  Examples: `1.0.0.9` → `1.0.1.1` · `1.0.9.9` → `1.1.1.1`
+
+Update **both**:
+
+- `src/kanwari_fc_helper/version.py` → `VERSION = "…"`
+- `pyproject.toml` → `version = "…"`
+
+### Patch notes (required, bilingual)
+
+Before tagging, add `docs/releases/<version>.md` with:
+
+1. **English** section (from previous version → new version)
+2. **Deutsch** section (same)
+
+Use `scripts/prepare_release_notes.py` to scaffold the file.
+
+### Security before every upload
+
+```bat
+py -3 scripts\security_scan_before_upload.py
+py -3 -m pytest -q -m "not integration"
+```
+
+If the security scan fails: **do not push**.
+
+### Publish a release (builds EXE on GitHub)
+
+```bat
+git add -A
+git commit -m "Release vX.X.X.X"
+git tag vX.X.X.X
+git push origin main
+git push origin vX.X.X.X
+```
+
+Tag push runs `.github/workflows/release.yml`: security scan → tests → PyInstaller ZIP → GitHub Release asset.
+
+---
+
+## Deutsch
+
+### Versionschema (`A.B.C.D`)
+
+- Start: `1.0.0.4`
+- Jedes Release: letzte Ziffer **+1**
+- Bei **9**: Ziffer auf **1**, linke Ziffer +1  
+  Beispiele: `1.0.0.9` → `1.0.1.1` · `1.0.9.9` → `1.1.1.1`
+
+### Patchnotes (Pflicht, zweisprachig)
+
+Vor dem Tag: `docs/releases/<version>.md` mit **English** und **Deutsch**.
+
+### Sicherheit vor jedem Upload
+
+Sicherheits-Scan und Tests müssen grün sein — sonst kein Push.
+
+### Release veröffentlichen
+
+Tag `vX.X.X.X` pushen → GitHub baut die Windows-EXE/ZIP automatisch und hängt sie an das Release.

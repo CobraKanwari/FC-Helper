@@ -1,4 +1,4 @@
-"""Scaffold bilingual release notes for docs/releases/<version>.md."""
+"""Scaffold bilingual release notes for the next version bump."""
 
 from __future__ import annotations
 
@@ -6,67 +6,83 @@ import argparse
 from datetime import date
 from pathlib import Path
 
+from kanwari_fc_helper.version import VERSION, bump_version
+
 ROOT = Path(__file__).resolve().parents[1]
-RELEASES_DIR = ROOT / "docs" / "releases"
+NOTES_DIR = ROOT / "docs" / "releases"
 
 
-def template(version: str, previous: str) -> str:
+def render(prev: str, new: str) -> str:
     today = date.today().isoformat()
-    return f"""# Kanwari FC Helper {version}
+    return f"""# Kanwari FC Helper {new}
 
 Date: {today}  
-Previous version: {previous}
+Previous version: {prev}
 
-## English — Patch notes ({previous} → {version})
+## English — Patch notes ({prev} → {new})
 
 ### Summary
 
-- TODO: one-line summary of this release.
+<!-- One or two sentences describing why this release exists. -->
 
 ### Changes
 
-- TODO: list user-visible changes.
+- <!-- Bullet: user-visible change -->
+- <!-- Bullet: fix or internal change -->
 
 ### Downloads
 
-Windows portable build: GitHub Release **v{version}** → asset `KanwariFCHelper-v{version}-win64.zip`.
+Download **KanwariFCHelper-v{new}-win64.zip** from the GitHub Release assets. Unzip and run `KanwariFCHelper.exe`.
 
 ---
 
-## Deutsch — Patchnotes ({previous} → {version})
+## Deutsch — Patchnotes ({prev} → {new})
 
 ### Kurz
 
-- TODO: eine Zeile Zusammenfassung.
+<!-- Ein bis zwei Sätze. -->
 
 ### Änderungen
 
-- TODO: sichtbare Änderungen auflisten.
+- <!-- Aufzählung: sichtbare Änderung -->
+- <!-- Aufzählung: Fix / intern -->
 
 ### Download
 
-Windows-Build: GitHub Release **v{version}** → `KanwariFCHelper-v{version}-win64.zip`.
+**KanwariFCHelper-v{new}-win64.zip** aus den GitHub-Release-Assets entpacken und `KanwariFCHelper.exe` starten.
 """
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Create release notes stub.")
-    parser.add_argument("version", help="New version, e.g. 1.0.0.5")
+    parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--previous",
-        required=True,
-        help="Previous version, e.g. 1.0.0.4",
+        "--from",
+        dest="prev",
+        default=VERSION,
+        help="Previous version (default: current VERSION)",
     )
-    parser.add_argument("--force", action="store_true", help="Overwrite existing file")
+    parser.add_argument(
+        "--to",
+        dest="new",
+        default=None,
+        help="New version (default: bump of --from)",
+    )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Overwrite existing notes file",
+    )
     args = parser.parse_args()
-
-    RELEASES_DIR.mkdir(parents=True, exist_ok=True)
-    path = RELEASES_DIR / f"{args.version}.md"
+    prev = args.prev
+    new = args.new or bump_version(prev)
+    NOTES_DIR.mkdir(parents=True, exist_ok=True)
+    path = NOTES_DIR / f"{new}.md"
     if path.exists() and not args.force:
-        print(f"Already exists: {path}")
-        return 0
-    path.write_text(template(args.version, args.previous), encoding="utf-8")
-    print(f"Wrote {path}")
+        print(f"Refusing to overwrite existing {path} (use --force).")
+        return 1
+    path.write_text(render(prev, new), encoding="utf-8")
+    print(f"Wrote {path.relative_to(ROOT)}")
+    print(f"Next: edit notes, set VERSION={new} in version.py + pyproject.toml, then tag v{new}.")
     return 0
 
 

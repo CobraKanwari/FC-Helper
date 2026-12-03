@@ -24,6 +24,10 @@ tools/SetShellProps.exe
 
 # PyInstaller local output (CI builds in its own job)
 KanwariFCHelper.spec.bak
+*.spec
+
+# Machine-local install hints (do not publish personal paths)
+INSTALL_PATH.txt
 
 # Ignore stray PNGs except packaged assets
 *.png

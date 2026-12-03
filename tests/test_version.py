@@ -17,9 +17,10 @@ def test_bump_simple():
 
 
 def test_bump_carry():
-    assert bump_version("1.0.0.9") == "1.0.1.0"
-    assert bump_version("1.0.9.9") == "1.1.0.0"
-    assert bump_version("1.9.9.9") == "2.0.0.0"
+    # At 9 → reset digit to 1 and increment left (1.0.0.9 → 1.0.1.1).
+    assert bump_version("1.0.0.9") == "1.0.1.1"
+    assert bump_version("1.0.9.9") == "1.1.1.1"
+    assert bump_version("1.9.9.9") == "2.1.1.1"
 
 
 def test_parse_rejects_bad():
